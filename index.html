@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>立冬暖礼·完整版</title>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 雪花背景 */
+        .snow {
+            position: absolute;
+            color: #fff;
+            opacity: 0.6;
+            animation: snowfall linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes snowfall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* 初始礼物弹窗 */
+        .gift-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85vw;
+            max-width: 400px;
+            background: #fff;
+            border-radius: 20px;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        .gift-icon {
+            font-size: 80px;
+            margin-bottom: 25px;
+            color: #e11d48;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .gift-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 15px;
+        }
+
+        .gift-desc {
+            font-size: 18px;
+            color: #6b7280;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            padding: 12px 0;
+            width: 45%;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-open {
+            background: #e11d48;
+            color: #fff;
+        }
+
+        .btn-cancel {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        /* 爱心祝福弹窗 */
+        .blessing-modal {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 12px 18px;
+            box-shadow: 0 5px 15px rgba(225, 29, 72, 0.3);
+            z-index: 100;
+            animation: popIn 0.5s ease-out forwards, float 3s infinite alternate;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            80% { transform: scale(1.1) rotate(5deg); opacity: 0.9; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(1deg); }
+            100% { transform: translateY(-8px) rotate(-1deg); }
+        }
+
+        .blessing-modal i {
+            color: #e11d48;
+        }
+
+        .blessing-modal p {
+            font-size: 14px;
+            color: #1f2937;
+        }
+
+        /* 结束页面弹窗 */
+        .end-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 85vw;
+            max-width: 400px;
+            background: #fff;
+            border-radius: 20px;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s ease;
+        }
+
+        .end-modal.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .end-icon {
+            font-size: 80px;
+            margin-bottom: 25px;
+            color: #4f46e5;
+        }
+
+        .end-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 15px;
+        }
+
+        .end-desc {
+            font-size: 18px;
+            color: #6b7280;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .btn-finish {
+            padding: 12px 0;
+            width: 60%;
+            background: #4f46e5;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景音乐（隐藏控件，循环播放） -->
+    <audio id="bgMusic" loop preload="auto" hidden>
+    <source src="https://assets.mixkit.co/music/preview/mixkit-a-very-happy-christmas-897.mp3" type="audio/mpeg">
+    您的浏览器不支持音频播放
+</audio>
+
+    <!-- 雪花容器 -->
+    <div id="snowContainer"></div>
+
+    <!-- 初始礼物弹窗 -->
+    <div class="gift-modal">
+        <div class="gift-icon">
+            <i class="fa-solid fa-heart"></i>
+        </div>
+        <h2 class="gift-title">子怡冬至快乐</h2>
+        <p class="gift-desc">许愿天天开心~</p>
+        <div style="display: flex; gap: 15px; justify-content: center;">
+            <button class="btn btn-open" id="openBtn">打开礼物</button>
+            <button class="btn btn-cancel" id="cancelBtn">稍后领取</button>
+        </div>
+    </div>
+
+    <!-- 结束页面弹窗 -->
+    <div class="end-modal" id="endModal">
+        <div class="end-icon">
+            <i class="fa-solid fa-gift"></i>
+        </div>
+        <h2 class="end-title">礼物已送达！</h2>
+        <p class="end-desc">Happy Winter~<br>永远爱我</p>
+        <button class="btn-finish" id="finishBtn">完成</button>
+    </div>
+
+    <script>
+        // 背景音乐元素
+        const bgMusic = document.getElementById('bgMusic');
+
+        // 生成雪花背景
+        function createSnowflakes() {
+            const container = document.getElementById('snowContainer');
+            for (let i = 0; i < 30; i++) {
+                const snow = document.createElement('div');
+                snow.className = 'snow';
+                snow.innerHTML = '<i class="fa-solid fa-snowflake"></i>';
+                snow.style.left = `${Math.random() * 100}%`;
+                snow.style.fontSize = `${8 + Math.random() * 12}px`;
+                snow.style.animationDuration = `${5 + Math.random() * 10}s`;
+                snow.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(snow);
+            }
+        }
+
+        // 祝福语句库
+        const blessings = [
+            "冬至快乐，我要吃鸭腿饭～",
+            "温暖过冬❤️",
+            "爱你子怡",
+            "永远爱我",
+            "早睡早起",
+            "宝宝天天开心",
+            "心想事成",
+            "多喝水好吗",
+            "❄️"
+        ];
+
+        // 生成爱心轨迹坐标
+        function getHeartCoordinates(count) {
+            const points = [];
+            const scale = window.innerWidth < 768 ? 8 : 12; // 适配手机/电脑
+            const centerX = window.innerWidth / 2; // 屏幕中心X
+            const centerY = window.innerHeight / 2 - 50; // 屏幕中心Y（上移50px）
+
+            for (let i = 0; i < count; i++) {
+                const t = (i / count) * 2 * Math.PI; // 参数t从0到2π
+                // 心形曲线参数方程
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+                // 转换为屏幕坐标
+                const screenX = centerX + x * scale;
+                const screenY = centerY - y * scale; // y轴反转（屏幕y向下为正）
+                points.push({ x: screenX, y: screenY });
+            }
+            return points;
+        }
+
+        // 生成爱心弹窗+结束页面
+        function createHeartBlessings() {
+            // 播放背景音乐（用户交互后触发，兼容浏览器限制）
+            bgMusic.play().catch(err => {
+                console.log("音乐播放需要用户交互：", err);
+            });
+
+            // 隐藏初始弹窗
+            document.querySelector('.gift-modal').style.display = 'none';
+
+            const modalCount = 36; // 爱心弹窗数量
+            const heartPoints = getHeartCoordinates(modalCount);
+            let closedCount = 0; // 记录已消失的弹窗数量
+
+            // 批量生成爱心弹窗
+            heartPoints.forEach((point, index) => {
+                setTimeout(() => {
+                    const modal = document.createElement('div');
+                    modal.className = 'blessing-modal';
+                    modal.setAttribute('data-index', index);
+
+                    // 随机祝福内容和图标
+                    const randomBlessing = blessings[Math.floor(Math.random() * blessings.length)];
+                    const icons = ['fa-heart', 'fa-heart-pulse', 'fa-gift', 'fa-star'];
+                    const randomIcon = icons[Math.floor(Math.random() * icons.length)];
+
+                    // 随机大小和样式
+                    const width = 100 + Math.random() * 60;
+                    modal.style.left = `${point.x}px`;
+                    modal.style.top = `${point.y}px`;
+                    modal.style.width = `${width}px`;
+                    modal.style.animationDelay = `${Math.random() * 0.3}s`;
+
+                    // 填充内容
+                    modal.innerHTML = `
+                        <i class="fa-solid ${randomIcon}"></i>
+                        <p>${randomBlessing}</p>
+                    `;
+
+                    document.body.appendChild(modal);
+
+                    // 弹窗消失逻辑（5-8秒后消失）
+                    setTimeout(() => {
+                        modal.style.opacity = '0';
+                        modal.style.transform = 'scale(0)';
+                        modal.style.transition = 'all 0.5s ease';
+                        setTimeout(() => {
+                            modal.remove();
+                            closedCount++;
+
+                            // 所有弹窗消失后显示结束页面
+                            if (closedCount === modalCount) {
+                                setTimeout(() => {
+                                    document.getElementById('endModal').classList.add('active');
+                                }, 500);
+                            }
+                        }, 500);
+                    }, 5000 + Math.random() * 3000);
+
+                }, index * 100); // 每个弹窗间隔100ms弹出
+            });
+        }
+
+        // 初始化交互
+        function initInteraction() {
+            // 打开礼物按钮
+            document.getElementById('openBtn').addEventListener('click', createHeartBlessings);
+            
+            // 取消按钮
+            document.getElementById('cancelBtn').addEventListener('click', () => {
+                alert('快领');
+            });
+
+            // 结束页面完成按钮
+            document.getElementById('finishBtn').addEventListener('click', () => {
+                bgMusic.pause(); // 暂停音乐
+                alert('爱小仪');
+            });
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('load', () => {
+            createSnowflakes();
+            initInteraction();
+        });
+    </script>
+</body>
+</html>
